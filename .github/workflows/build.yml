@@ -2,6 +2,7 @@ name: Windows build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -22,9 +23,99 @@ jobs:
       - name: Test with synthetic images and isolated installer state
         run: .\tests\Smoke.ps1
         shell: pwsh
+      - name: Record the digest on the Windows runner
+        id: checksum
+        shell: pwsh
+        run: |
+          $digest = (Get-FileHash -LiteralPath build/ARW-Preview-Setup-x64.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$digest" >> $env:GITHUB_OUTPUT
       - name: Save installer
+        id: package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ARW-Preview-Setup-x64
           path: build/ARW-Preview-Setup-x64.exe
           if-no-files-found: error
+    outputs:
+      installer-id: ${{ steps.package.outputs.artifact-id }}
+      sha256: ${{ steps.checksum.outputs.sha256 }}
+
+  attest:
+    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - name: Fetch only the tested installer from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.installer-id }}
+          merge-multiple: true
+      - name: Match the original Windows build digest
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          echo "$SHA256  ARW-Preview-Setup-x64.exe" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Sign GitHub build provenance
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ARW-Preview-Setup-x64.exe
+      - name: Verify the bundle before packaging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" ARW-Preview-Setup-x64.exe.jsonl
+          gh attestation verify ARW-Preview-Setup-x64.exe --repo "$GITHUB_REPOSITORY" \
+            --bundle ARW-Preview-Setup-x64.exe.jsonl \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/build.yml" \
+            --source-digest "$GITHUB_SHA"
+      - name: Save the verified release files together
+        id: verified
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-release-x64
+          path: |
+            ARW-Preview-Setup-x64.exe
+            ARW-Preview-Setup-x64.exe.jsonl
+            SHA256SUMS.txt
+          if-no-files-found: error
+    outputs:
+      verified-id: ${{ steps.verified.outputs.artifact-id }}
+      attestation: ${{ steps.provenance.outputs.attestation-url }}
+
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.attest.outputs.verified-id }}
+          merge-multiple: true
+      - name: Prepare a draft without publishing or replacing an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ needs.attest.outputs.attestation }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][[:alnum:].-]+)?$ ]] || exit 1
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release exists. Leaving all published assets untouched."
+            exit 0
+          fi
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "ARW Preview Tools $tag for Windows" \
+            --notes "Download the EXE. [Verify its GitHub build provenance]($PROVENANCE). The EXE has no Windows Authenticode signature. SHA-256: $(cut -d' ' -f1 SHA256SUMS.txt)" \
+            ARW-Preview-Setup-x64.exe SHA256SUMS.txt ARW-Preview-Setup-x64.exe.jsonl
