@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 358" width="1120" height="358" role="img" aria-labelledby="title desc">
+  <title id="title">From the contact sheet to the full-size preview</title>
+  <desc id="desc">An illustration of a mountain landscape in an Explorer grid, its preview pane, and a Microsoft Photos window.</desc>
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#0d1828"/><stop offset="1" stop-color="#192d3c"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" x2="0" y2="1">
+      <stop stop-color="#76b3ce"/><stop offset=".44" stop-color="#ffd19c"/><stop offset="1" stop-color="#ff8e68"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" x2="0" y2="1">
+      <stop stop-color="#ffc38a"/><stop offset=".6" stop-color="#688ca3"/><stop offset="1" stop-color="#3b6279"/>
+    </linearGradient>
+    <g id="alps">
+      <path fill="url(#sky)" d="M0 0h300v200H0z"/>
+      <circle cx="216" cy="67" r="24" fill="#fff2ca"/>
+      <path d="M0 81l41-15 34 24 55-34 26 14 27-8 21 23 55-37 41 33v63H0z" fill="#d28177"/>
+      <path d="M0 92l42-19 13 4 45-30 22-25 31 39 8-3 31 32 38 19 70-35v72H0z" fill="#456084"/>
+      <path d="M52 84l47-37 23-25 31 39 8-3 31 32-43-24-19-20 1 15-13-17-16 8-22 23 2-11z" fill="#fff2e4"/>
+      <path d="M81 99l39-53-5 27 15-10 19 3 43 24 24 21-62-4z" fill="#303f61"/>
+      <path d="M0 75l93 39 32 1 58-15 39 4 78-36v76H0z" fill="#273d58"/>
+      <path d="M0 125h300v75H0z" fill="url(#lake)"/>
+      <path d="M189 129h57l-27 3 7 4-25 3 17 4-29 4 43-1-9-5 13-6-21-2z" fill="#fff0c2"/>
+      <path d="M0 101l100 28-42 4 34 8-64-1 27 7-55 4zm300-14-61 35-19 4 35 1-19 4 64 8z" fill="#13283f"/>
+      <path d="M0 140l52 24 30 5 29 13 101 18H0zm300-5-39 22-14 16-58 27h111z" fill="#112439"/>
+      <path d="M66 153h33m9 12h34m15-36h22m-54 13h29m25 30h25m-32 9h46" fill="none" stroke="#ffe6bd" stroke-opacity=".58" stroke-width="1.4"/>
+    </g>
+    <g id="night"><use xlink:href="#alps"/><path fill="#194a82" opacity=".52" d="M0 0h300v200H0z"/></g>
+    <g id="gold"><use xlink:href="#alps"/><path fill="#ee9055" opacity=".35" d="M0 0h300v200H0z"/></g>
+    <path id="arrow" d="M4-7l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1120" height="358" rx="15" fill="url(#back)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fff">
+    <text x="32" y="42" font-size="21" font-weight="600">File Explorer</text>
+    <text x="620" y="42" font-size="21" font-weight="600">Microsoft Photos</text>
+    <rect x="32" y="63" width="538" height="233" rx="10" fill="#243449"/>
+    <path d="M266 76v207" stroke="#4b5a70"/>
+    <g transform="translate(49 78) scale(.295)"><use xlink:href="#night"/></g>
+    <g transform="translate(155 78) scale(.295)"><use xlink:href="#gold" transform="translate(300) scale(-1 1)"/></g>
+    <rect x="44" y="144" width="99" height="69" rx="4" fill="none" stroke="#8bf2dd" stroke-width="2.5"/>
+    <g transform="translate(49 149) scale(.295)"><use xlink:href="#alps"/></g>
+    <g transform="translate(155 149) scale(.295)"><use xlink:href="#night" transform="translate(300) scale(-1 1)"/></g>
+    <g transform="translate(49 220) scale(.295)"><use xlink:href="#gold"/></g>
+    <g transform="translate(155 220) scale(.295)"><use xlink:href="#alps" transform="translate(300) scale(-1 1)"/></g>
+    <g transform="translate(284 90) scale(.89)"><use xlink:href="#alps"/></g>
+    <rect x="620" y="63" width="468" height="233" rx="10" fill="#080f1a"/>
+    <g transform="translate(679.25 63) scale(1.165)"><use xlink:href="#alps"/></g>
+    <g transform="translate(649 179)"><use xlink:href="#arrow"/></g>
+    <g transform="translate(1059 179) scale(-1 1)"><use xlink:href="#arrow"/></g>
+    <g fill="#bbccde" font-size="17">
+      <text x="32" y="330">Thumbnails</text><text x="282" y="330">Alt + P · Preview pane</text>
+      <text x="620" y="330">Double-click · Browse and zoom</text>
+    </g>
+  </g>
+</svg>

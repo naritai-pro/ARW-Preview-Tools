@@ -1,0 +1,4 @@
+LIBRARY ArwShell
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE
