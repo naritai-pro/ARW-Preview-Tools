@@ -10,7 +10,7 @@ Browse Sony RAW photos in **Windows File Explorer** and zoom into the camera’s
 
 ## Get started
 
-1. On **Windows 11 x64**, make sure Microsoft Photos is installed. Download `ARW-Preview-Setup-x64.exe` above. The installer is **unsigned**. Check the SHA-256 against the release page before running it. [How to verify the download](#verify-the-download)
+1. On **Windows 11 x64**, make sure Microsoft Photos is installed. Download `ARW-Preview-Setup-x64.exe` above. The installer has **no Windows Authenticode signature**. Check the SHA-256 against the release page before running it. [How to verify the download](#verify-the-download)
 2. Run the installer with your regular Windows account and select **Install**. Both components install for your account. The Explorer preview works independently of your default editor.
 3. For double-click viewing, open **Settings → Apps → Default apps**, search for `.arw`, and select **ARW High Resolution Preview**. You can also use **Open with** for a single photo. Windows keeps the final choice with you.
 
@@ -39,6 +39,14 @@ Keep the memory card connected while browsing. The helper reads nearby ARWs from
 Each viewer window can use several hundred MB under `%LOCALAPPDATA%\ArwPhotoBridge`. There is no login task or always-on service. The helper normally exits when you close its window and removes unchanged preview copies. A later run can clean up abandoned sessions. Windows may keep its standard thumbnail cache. These tools do not upload your photos or send telemetry. The separate Microsoft Photos app uses your own settings.
 
 ## Verify the download
+
+[GitHub attestations](https://github.com/naritai-pro/ARW-Preview-Tools/attestations) let you check which workflow produced a specific file. With a current [GitHub CLI](https://cli.github.com/) and the installer in your working directory, run
+
+    gh attestation verify ARW-Preview-Setup-x64.exe --repo naritai-pro/ARW-Preview-Tools
+
+You can also pass the downloaded bundle with `--bundle ARW-Preview-Setup-x64.exe.jsonl`. Check the workflow in the result. New builds use `build.yml`. For [v1.0.0](https://github.com/naritai-pro/ARW-Preview-Tools/attestations/88339766), `verify-v1.yml` attested a byte-for-byte match between the original build archive and the published EXE after release. [Review the verification run](https://github.com/naritai-pro/ARW-Preview-Tools/actions/runs/52511348617).
+
+This proof of origin is separate from Windows Authenticode. Windows may still display a SmartScreen warning.
 
 In PowerShell, open the download directory and run
 

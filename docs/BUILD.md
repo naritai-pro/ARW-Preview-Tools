@@ -41,7 +41,10 @@ For an end-to-end manual test, use a folder with multiple landscape and portrait
 
 ## Release checklist
 
-1. Build and test from a clean checkout, and review the files included by Git.
-2. Confirm the installer version and test installation and removal on a clean Windows user account.
-3. Publish the installer and a SHA-256 checksum on the matching GitHub Release. Keep the filename stable so the latest-download links continue to work.
-4. Verify an anonymous download against the published checksum. Never add test photos, credentials or local build output to Git.
+1. Review the version in the installer source, resources and manifest. Build and test a clean checkout on a regular Windows user account.
+2. Merge into main. Check the Windows build and attestation jobs. Both also run for version tags. Pull requests only run compilation and tests.
+3. To prepare a release, push a new version tag such as `v1.2.3` on that reviewed commit. The [workflow](../.github/workflows/build.yml) verifies the Windows runner's SHA-256 on a separate runner, creates a signed GitHub attestation and verifies the bundle against the exact commit and workflow.
+4. Wait for the draft with the EXE, `SHA256SUMS.txt` and the `.exe.jsonl` bundle. Review the notes and publish the draft. A tag never triggers public release by itself. Existing releases are preserved.
+5. Verify a fresh download using [the user instructions](../README.md#verify-the-download). Never substitute a local rebuild or edit the EXE after attestation.
+
+For manual recovery, use the three files from **verified-release-x64** in the successful run for that version. The workflow does not sign arbitrary uploads. The one-time [v1.0.0 verification](https://github.com/naritai-pro/ARW-Preview-Tools/actions/runs/52511348617) is a separate historical record.

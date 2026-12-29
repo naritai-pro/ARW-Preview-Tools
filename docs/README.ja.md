@@ -17,6 +17,14 @@
 2. インストーラーを実行します。現在の Windows ユーザーにだけ適用されます。
 3. **設定 → アプリ → 既定のアプリ** で `.arw` を検索し、**ARW High Resolution Preview** を選びます。これでダブルクリックした写真が高解像度でフォトに渡ります。
 
+## GitHub のビルド証明を確認する
+
+インストーラーを保存したフォルダーで、[GitHub CLI](https://cli.github.com/) を使って次のコマンドを実行します。
+
+    gh attestation verify ARW-Preview-Setup-x64.exe --repo naritai-pro/ARW-Preview-Tools
+
+[初版 v1.0.0 の証明](https://github.com/naritai-pro/ARW-Preview-Tools/attestations/88339766) は、元のビルドから保存されていた EXE と公開中の EXE が完全に一致することを、公開後に検証して発行しました。初版の証明には `verify-v1.yml`、以降のビルドには `build.yml` と表示されます。Windows のコード署名とは別の仕組みなので、SmartScreen の警告が出る場合があります。
+
 ## 写真を見る
 
 | 操作 | 方法 |
